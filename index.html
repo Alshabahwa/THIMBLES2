@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MO BET</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Orbitron',sans-serif}
+body{background:radial-gradient(circle at top right,#3f1b73 0%,#0a1033 40%,#040817 100%);min-height:100vh;display:flex;justify-content:center;align-items:center;padding:20px;color:white}
+.panel{width:100%;max-width:420px;background:rgba(10,15,50,.85);border-radius:35px;padding:30px;backdrop-filter:blur(12px)}
+.logo{width:90px;height:90px;margin:auto;border-radius:50%;display:flex;justify-content:center;align-items:center;border:2px solid #6e7cff;font-size:40px}
+.title{text-align:center;font-size:42px;background:linear-gradient(90deg,#36b8ff,#d54cff);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.label{margin-top:20px;font-size:12px;letter-spacing:3px;color:#d7dcff}
+.input{width:100%;padding:16px;margin-top:10px;border-radius:15px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.03);color:white;outline:none}
+.btn{width:100%;margin-top:20px;padding:18px;border:none;border-radius:18px;background:linear-gradient(90deg,#329dff,#cb4cff);color:white;font-size:16px;cursor:pointer}
+.promo{margin-top:15px;padding:12px;border-radius:12px;text-align:center;background:rgba(255,255,255,.05);cursor:pointer}
+.uploadBtn{display:flex;justify-content:center;align-items:center;gap:10px;padding:15px;border-radius:15px;border:1px solid rgba(203,76,255,.5);background:rgba(203,76,255,.1);color:#2ee8ff;cursor:pointer;margin-top:10px}
+.thumb{width:60px;height:60px;object-fit:cover;border-radius:12px;margin-top:10px;display:none;border:1px solid #cb4cff}
+#toast{position:fixed;bottom:30px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,.85);color:#2ee8ff;padding:12px 20px;border-radius:12px;font-size:14px;display:none}
+.card{padding:12px;border:1px solid rgba(255,255,255,.1);border-radius:12px;margin-top:10px}
+
+.cupBox{position:relative;width:90px;height:140px;display:flex;justify-content:center;align-items:flex-end}
+.cup{font-size:72px;transition:.5s}
+.ball{position:absolute;bottom:10px;font-size:26px;opacity:0;transition:.5s}
+.winner .cup{transform:translateY(-55px)}
+.winner .ball{opacity:1}
+
+</style>
+</head>
+<body>
+
+<div class="panel" id="loginPage">
+<div class="logo">⬢</div>
+<div class="title">MO BET</div>
+
+<div class="label">OPERATOR ID</div>
+<input id="operatorId" class="input">
+
+<div class="label">ACCESS KEY</div>
+<input id="password" type="password" class="input" readonly>
+
+<div class="label">DEPOSIT PROOF</div>
+<label class="uploadBtn">⬆ تأكيد الإيداع
+<input type="file" id="depositImg" accept="image/*" hidden>
+</label>
+
+<img id="preview" class="thumb">
+
+<button class="btn" onclick="login()">AUTHENTICATE</button>
+
+<div class="label">PROMO CODE</div>
+<div class="promo" onclick="copyCode()"><span id="promoCode">AL331</span></div>
+</div>
+
+<div class="panel" id="dashboard" style="display:none">
+<div style="text-align:center;margin-bottom:10px">
+<h2>MOBET VIP</h2>
+<div id="topStatus" style="color:#2ee8ff"></div>
+</div>
+<div id="welcomeBox" class="card">تأكد من تسجيل الدخول باستخدام البرموكود AL331 ليعمل معك بشكل صحيح ✅.
+<button class="btn" onclick="closeWelcome()">إغلاق</button>
+</div>
+
+<div id="predictionBox" class="card" style="margin-top:15px;display:none">
+<h3 style="text-align:center;color:#2ee8ff">THIMBLES</h3>
+<div id="cupsArea" style="display:flex;justify-content:space-around;align-items:flex-end;margin:25px 0;">
+<div class="cupBox"><div class="ball">🪩</div><div class="cup">🥤</div></div>
+<div class="cupBox"><div class="ball">🪩</div><div class="cup">🥤</div></div>
+<div class="cupBox"><div class="ball">🪩</div><div class="cup">🥤</div></div>
+</div>
+<button class="btn" onclick="showPrediction()">SHOW</button>
+<button class="btn" onclick="resetGrid()" style="margin-top:10px">RESET</button>
+</div>
+
+<div id="toast"></div>
+
+<script>
+let currentPassword="";
+
+function generatePassword(){
+ currentPassword='AL'+Math.floor(1000+Math.random()*9000);
+ document.getElementById('password').value=currentPassword;
+}
+
+depositImg.addEventListener('change',e=>{
+ const file=e.target.files[0];
+ if(!file) return;
+ const reader=new FileReader();
+ reader.onload=()=>{
+  preview.src=reader.result;
+  preview.style.display='block';
+  generatePassword();
+ };
+ reader.readAsDataURL(file);
+});
+
+function copyCode(){
+const text='AL331';
+const temp=document.createElement('input');
+temp.value=text;
+document.body.appendChild(temp);
+temp.select();
+document.execCommand('copy');
+document.body.removeChild(temp);
+showToast('COPIED: '+text);
+}
+
+function showToast(msg){
+ toast.innerText=msg;
+ toast.style.display='block';
+ setTimeout(()=>toast.style.display='none',1500);
+}
+
+function login(){
+const id=operatorId.value.trim();
+const pass=password.value.trim();
+
+if(!/^[0-9]{9,10}$/.test(id)){
+ alert('Invalid ID');
+ return;
+}
+
+if(currentPassword===''){
+ alert('قم برفع صورة تأكيد الإيداع أولاً');
+ return;
+}
+
+if(pass===''){
+ alert('Access Key Required');
+ return;
+}
+
+if(pass!==currentPassword){
+ alert('Wrong Access Key');
+ return;
+}
+
+loginPage.style.display='none';
+dashboard.style.display='block';
+document.getElementById('topStatus').innerHTML='ID: '+id+'<br><span style="color:#00ff88">ONLINE</span>';
+}
+
+function closeWelcome(){
+ welcomeBox.style.display='none';
+ var p=document.getElementById('predictionBox'); if(p) p.style.display='block';
+}
+
+
+function showPrediction(){
+ resetGrid();
+ const cups=document.querySelectorAll('.cupBox');
+ const winner=Math.floor(Math.random()*3);
+ cups[winner].classList.add('winner');
+}
+
+function resetGrid(){
+ document.querySelectorAll('.cupBox').forEach(c=>c.classList.remove('winner'));
+}
+
+
+</script>
+</body>
+</html>
